@@ -1,19 +1,35 @@
-# 字母小仓库
+# 字母小仓库 · GitHub 云端同步
 
-中文、适配手机的 A–Z 字母钥匙扣库存网页。无外部依赖，双击 `index.html` 即可使用，也可通过 GitHub Pages 托管。
+手机和电脑共用 GitHub 私有仓库中的库存，无需 ChatGPT 登录或额外云数据库账号。网页地址仍为 https://liujiangnanfdg.github.io/keychain-inventory/ 。
 
-- 初始数量：A6 B4 C0 D1 E2 F0 G1 H0 I16 J13 K8 L0 M4 N0 O0 P6 Q7 R3 S3 T8 U0 V3 W0 X0 Y0 Z0。
-- 合计 **85 个、15 种已拥有字母、11 种待收集字母**。
-- 加减、直接输入非负整数（0–999999）、实时统计、搜索筛选、撤销上次修改。
-- 使用当前浏览器的 localStorage 自动保存；支持 JSON 备份导出、校验及确认后导入。
-- 同源同浏览器的其他标签页可读取变更；这不等于跨设备同步。
+## 首次连接
 
-## 保存范围
+1. 在 GitHub 创建 Fine-grained personal access token。Repository access 选择 **Only select repositories**，仅选择 **liujiangnanfdg/keychain-inventory-data**。
+2. Repository permissions 仅设置 **Contents: Read and write**。Metadata 的只读权限自动附带。不需要其他项目、管理、工作流或账号权限。
+3. 在网页点击“连接 GitHub 云端”，自行输入令牌。请勿把令牌发到聊天或提交到仓库。
+4. 在保存着最新数量的设备上，确认“使用本机当前库存建立云端”；也可以从 JSON 备份建立。其他设备连接同一库存仓库后会读取云端记录。
 
-**没有自动云同步。** GitHub Pages 是静态托管，库存修改不会写回仓库，也不会传给其他设备。换设备、换浏览器、清除网站数据或使用无痕窗口前，请导出备份。线上网页和双击打开的本地文件有各自的存储。
+令牌默认只保存在当前标签页的 sessionStorage，关闭标签页后需重新连接。勾选“在这台私人设备上记住连接”后，令牌才会保存到当前浏览器 localStorage。“退出连接”会移除本设备的连接凭证；也可在 GitHub 撤销令牌。令牌到期后重新生成，云端库存不会因令牌到期而消失。
 
-未来若要自动跨设备同步，需要单独配置带登录验证的后端及访问规则。请勿把 GitHub 令牌或其他私密凭证放进网页源代码。
+## 保存与同步
 
-## GitHub Pages
+- 数据文件为私有仓库 `keychain-inventory-data` 的 `main` 分支 `inventory.json`。数据更新不触发网页仓库的 Pages 构建。
+- 加减前读取最新云端数量，使用 GitHub 文件 SHA 做并发校验；同时加减会重试合并。直接输入的数量会在离开输入框或按回车时保存，如同一字母已被其他设备修改，则提示核对。
+- 页面约每 30 秒检查更新，切回页面、刷新网页或点击“立即同步”也会读取云端。
+- 整份导入检查云端 SHA，避免覆盖其他设备刚保存的记录。请求编号避免网络重试重复加减；保存结果不明确时暂停编辑，提示先核对。
+- 未连接时继续使用本机模式。连接云端前的本机记录会单独保留，可点击“导出连接前本机记录”。导出文件不含令牌。
+- 网页源代码中没有凭证。令牌只发送到 `https://api.github.com`，页面使用脚本哈希 CSP，且不加载第三方库或分析脚本。
+- 本方案仍要求当前网络能够访问 GitHub Pages 和 GitHub API；不能保证所有网络或地区均可直连。离线时不能写入云端。
 
-在独立的新仓库中上传 `index.html`，进入 Settings → Pages，选择 Deploy from a branch，分支 `main`，目录 `/ (root)`，保存。部署完成后使用 Pages 提供的实际网址。无需修改、删除其他仓库。
+## 初始记录
+
+A6 B4 C0 D1 E2 F0 G1 H0 I16 J13 K8 L0 M4 N0 O0 P6 Q7 R3 S3 T8 U0 V3 W0 X0 Y0 Z0。
+
+合计 **85 个、15 种已拥有字母、11 种待收集字母**。初始记录不会自动覆盖已有云端库存。
+
+## 官方接口说明
+
+- [GitHub 专用令牌](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+- [GitHub 文件读写接口](https://docs.github.com/en/rest/repos/contents)
+
+网页和数据使用各自的独立仓库；其他 GitHub 项目不参与同步。
